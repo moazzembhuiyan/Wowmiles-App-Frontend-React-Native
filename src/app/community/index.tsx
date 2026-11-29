@@ -25,7 +25,9 @@ export default function CommunityScreen() {
           title="Global community"
           subtitle={
             query.data
-              ? `${query.data.communitySize.agents.toLocaleString('en-US')} agents across ${query.data.communitySize.countries} countries`
+              ? `${query.data.communitySize.agents.toLocaleString('en-US')} agents${
+                  query.data.communitySize.countries > 0 ? ` across ${query.data.communitySize.countries} countries` : ''
+                }`
               : undefined
           }
           onBack={() => goBack('/(tabs)/profile')}

@@ -24,7 +24,7 @@ export default function GuestPreviewScreen() {
             { Icon: BriefcaseBusiness, title: 'Register your bookings', detail: 'Earn miles on what you already sell' },
             { Icon: BookOpen, title: 'WowMiles Academy', detail: 'Partner training with bonus miles' },
             { Icon: CalendarDays, title: 'Events and trade fairs', detail: 'Invitations and attendance rewards' },
-            { Icon: UsersRound, title: 'Global community', detail: `${miles(stats.agents)} agents across ${stats.countries} countries` },
+            { Icon: UsersRound, title: 'Global community', detail: `${miles(stats.agents)} agents${stats.countries > 0 ? ` across ${stats.countries} countries` : ''}` },
           ];
           return (
             <>

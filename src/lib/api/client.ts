@@ -85,6 +85,20 @@ export function setSessionExpiredHandler(handler: (() => void) | null) {
   onSessionExpired = handler;
 }
 
+/** Multipart upload over XMLHttpRequest: the global fetch cannot read `{ uri }` file parts, XHR can. */
+function sendForm(url: string, method: string, headers: Record<string, string>, form: FormData): Promise<Response> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, url);
+    xhr.timeout = REQUEST_TIMEOUT_MS;
+    for (const [key, value] of Object.entries(headers)) xhr.setRequestHeader(key, value);
+    xhr.onload = () => resolve(new Response(xhr.responseText, { status: xhr.status }));
+    xhr.onerror = () => reject(new ApiError('Cannot reach the server. Check your connection.', 0, 'NETWORK'));
+    xhr.ontimeout = () => reject(new ApiError('The request timed out. Please try again.', 0, 'TIMEOUT'));
+    xhr.send(form);
+  });
+}
+
 async function send(path: string, options: RequestOptions, accessToken: string | undefined): Promise<Response> {
   const query = Object.entries(options.query ?? {})
     .filter(([, v]) => v !== undefined)
@@ -96,12 +110,12 @@ async function send(path: string, options: RequestOptions, accessToken: string |
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
   if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey;
   let body: BodyInit | undefined;
-  if (options.form) {
-    body = options.form;
-  } else if (options.body !== undefined) {
+  if (options.body !== undefined && !options.form) {
     headers['Content-Type'] = 'application/json';
     body = JSON.stringify(options.body);
   }
+
+  if (options.form) return sendForm(url, options.method ?? 'POST', headers, options.form);
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);

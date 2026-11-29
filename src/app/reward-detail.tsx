@@ -30,10 +30,12 @@ function RewardDetailScreen({ reward, balance, balanceKnown }: { reward: Reward;
   const isLocked = reward.locked;
   const cost = reward.cost.toLocaleString('en-US');
   const needsCash = balanceKnown && reward.cost > balance && reward.allowMilesCash;
-  const balanceAfter = balanceKnown ? Math.max(0, balance - reward.cost).toLocaleString('en-US') : '…';
+  const short = balanceKnown && !needsCash && reward.cost > balance ? reward.cost - balance : 0;
+  const balanceAfter = balanceKnown ? (balance - reward.cost).toLocaleString('en-US') : '…';
   const Icon = reward.Icon;
 
   function redeem() {
+    if (short > 0) return;
     if (isLocked) {
       router.push({ pathname: '/tier-benefits', params: { tier: reward.lockedTier?.toLowerCase() } });
       return;
@@ -138,16 +140,17 @@ function RewardDetailScreen({ reward, balance, balanceKnown }: { reward: Reward;
           <View className="min-h-[62px] flex-row items-center rounded-full bg-[#5D5F61] p-1.5 pl-4">
             <View className="flex-1 pr-2">
               <Text className="text-[10px] text-[#D4D5D6]">
-                {isLocked ? `Unlock at ${reward.lockedTier}` : needsCash ? 'Pay with' : 'Balance after'}
+                {isLocked ? `Unlock at ${reward.lockedTier}` : needsCash ? 'Pay with' : short > 0 ? 'Not enough miles' : 'Balance after'}
               </Text>
               <Text className="mt-0.5 text-[13px] font-medium text-white">
-                {isLocked ? `${reward.lockedTier} member reward` : needsCash ? 'Miles + Cash' : `${balanceAfter} miles`}
+                {isLocked ? `${reward.lockedTier} member reward` : needsCash ? 'Miles + Cash' : short > 0 ? `${short.toLocaleString('en-US')} more miles needed` : `${balanceAfter} miles`}
               </Text>
             </View>
             <Pressable
               accessibilityRole="button"
               onPress={redeem}
-              className="min-h-[48px] min-w-[106px] flex-row items-center justify-center rounded-full bg-[#FFB91F] px-4"
+              disabled={short > 0}
+              className="min-h-[48px] min-w-[106px] flex-row items-center justify-center rounded-full bg-[#FFB91F] px-4 disabled:opacity-50"
             >
               {isLocked ? <LockKeyhole color="#171A28" size={14} /> : null}
               <Text className="ml-1 text-[14px] font-semibold text-[#171A28]">

@@ -83,12 +83,22 @@ export const EVENT_TYPE_LABEL: Record<EventType, string> = {
   other: 'Event',
 };
 
-type RawEvent = Partial<Omit<EventItem, 'id'>> & { _id?: string; id?: string; title: string; startsAt: string; endsAt: string };
+type RawRegistrationRef = Omit<MyRegistration, 'id'> & { _id?: string; id?: string };
+
+type RawEvent = Partial<Omit<EventItem, 'id' | 'myRegistration'>> & {
+  myRegistration?: RawRegistrationRef | null;
+  _id?: string;
+  id?: string;
+  title: string;
+  startsAt: string;
+  endsAt: string;
+};
 
 const FIXED_AWARD: EventAward = { mode: 'fixed', fixedMiles: null, minMiles: null, maxMiles: null, stepMiles: null };
 
 /** Fills what a partial event (the one embedded in a ticket or registration) leaves out. */
-function toEvent(raw: RawEvent, registration: MyRegistration | null = null): EventItem {
+function toEvent(raw: RawEvent, registration: RawRegistrationRef | null = null): EventItem {
+  const mine = registration ?? raw.myRegistration ?? null;
   return {
     publicId: '',
     description: '',
@@ -109,8 +119,8 @@ function toEvent(raw: RawEvent, registration: MyRegistration | null = null): Eve
     registrationOpen: raw.status === 'published',
     status: 'published',
     award: FIXED_AWARD,
-    myRegistration: registration,
     ...raw,
+    myRegistration: mine ? { ...mine, id: String(mine._id ?? mine.id) } : null,
     id: String(raw._id ?? raw.id),
   };
 }

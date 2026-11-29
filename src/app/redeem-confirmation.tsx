@@ -30,7 +30,10 @@ function RedeemConfirmationScreen({ reward }: { reward: Reward }) {
     onError: (error) => showToast('Could not send request', error.message),
   });
 
+  const short = wallet.data ? Math.max(0, reward.cost - wallet.data.available) : 0;
+
   function confirm() {
+    if (short > 0) return;
     redeem.mutate();
   }
 
@@ -59,6 +62,11 @@ function RedeemConfirmationScreen({ reward }: { reward: Reward }) {
           </Text>
           <Text className="ml-2 text-[13px] text-[#747B8B]">miles</Text>
         </View>
+        {short > 0 ? (
+          <Text className="mt-1 text-[12px] font-medium text-[#C0392B]">
+            You need {short.toLocaleString('en-US')} more miles to redeem this reward.
+          </Text>
+        ) : null}
         <Text className="mt-1 text-[12px] text-[#747B8B]">{providerConfirm ? 'Your miles are held until the provider confirms.' : 'Your miles will be deducted on confirmation.'}</Text>
       </View>
       <View className="mb-5 rounded-[14px] border border-[#F0E2C3] bg-[#FFF9ED] p-4">
@@ -71,7 +79,7 @@ function RedeemConfirmationScreen({ reward }: { reward: Reward }) {
       </View>
       <Pressable
         accessibilityRole="button"
-        disabled={redeem.isPending}
+        disabled={redeem.isPending || short > 0}
         onPress={confirm}
         className="mb-3 h-[52px] items-center justify-center rounded-full bg-[#FFB91F] disabled:opacity-50"
       >
