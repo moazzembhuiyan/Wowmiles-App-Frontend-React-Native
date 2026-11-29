@@ -1335,29 +1335,31 @@ export function BookingFlow() {
 
       <Modal visible={supplierOpen} transparent animationType="slide" onRequestClose={() => setSupplierOpen(false)}>
         <Pressable onPress={() => setSupplierOpen(false)} className="flex-1 justify-end bg-black/35">
-          <Pressable onPress={(event) => event.stopPropagation()} className="rounded-t-[22px] bg-white px-5 pb-8 pt-4">
+          <Pressable onPress={(event) => event.stopPropagation()} className="max-h-[80%] rounded-t-[22px] bg-white px-5 pb-8 pt-4">
             <View className="mb-4 h-1 w-9 self-center rounded-full bg-[#D7DAE2]" />
             <Text className="mb-3 text-[17px] font-semibold text-[#252B3A]">Choose supplier</Text>
-            {partners.isPending ? (
-              <Text className="py-4 text-[12px] text-[#737A89]">Loading suppliers…</Text>
-            ) : partners.isError ? (
-              <Text className="py-4 text-[12px] text-[#B63D45]">{partners.error.message}</Text>
-            ) : partners.data.length === 0 ? (
-              <Text className="py-4 text-[12px] text-[#737A89]">No suppliers offer this category yet.</Text>
-            ) : null}
-            {(partners.data ?? []).map((supplier) => (
-              <Pressable
-                key={supplier.id}
-                onPress={() => {
-                  setDraft((current) => ({ ...current, supplier: supplier.name, partnerId: supplier.id }));
-                  setSupplierOpen(false);
-                }}
-                className="min-h-11 flex-row items-center justify-between border-b border-[#EEF0F4]"
-              >
-                <Text className="text-[13px] text-[#303748]">{supplier.name}</Text>
-                {draft.partnerId === supplier.id ? <CheckCircle2 color="#4145B6" size={17} /> : <ChevronRight color="#A1A7B2" size={16} />}
-              </Pressable>
-            ))}
+            <ScrollView showsVerticalScrollIndicator keyboardShouldPersistTaps="handled">
+              {partners.isPending ? (
+                <Text className="py-4 text-[12px] text-[#737A89]">Loading suppliers…</Text>
+              ) : partners.isError ? (
+                <Text className="py-4 text-[12px] text-[#B63D45]">{partners.error.message}</Text>
+              ) : partners.data.length === 0 ? (
+                <Text className="py-4 text-[12px] text-[#737A89]">No suppliers offer this category yet.</Text>
+              ) : null}
+              {(partners.data ?? []).map((supplier) => (
+                <Pressable
+                  key={supplier.id}
+                  onPress={() => {
+                    setDraft((current) => ({ ...current, supplier: supplier.name, partnerId: supplier.id }));
+                    setSupplierOpen(false);
+                  }}
+                  className="min-h-11 flex-row items-center justify-between border-b border-[#EEF0F4]"
+                >
+                  <Text className="text-[13px] text-[#303748]">{supplier.name}</Text>
+                  {draft.partnerId === supplier.id ? <CheckCircle2 color="#4145B6" size={17} /> : <ChevronRight color="#A1A7B2" size={16} />}
+                </Pressable>
+              ))}
+            </ScrollView>
           </Pressable>
         </Pressable>
       </Modal>
